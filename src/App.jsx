@@ -1,3 +1,4 @@
+import { Team } from "./Team";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   BrowserRouter,
@@ -234,6 +235,7 @@ function Header() {
               ["Security", "/security"],
               ["Resources", "/resources"],
               ["Company", "/company"],
+              ["Team", "/team/"],
               ["Sign in", "/sign-in"],
             ].map(([n, p]) => (
               <Link key={p} to={p}>
@@ -311,6 +313,7 @@ function Footer({ motion, setMotion }) {
             <Eyebrow>Company</Eyebrow>
             {[
               ["Our approach", "/company"],
+              ["Team", "/team/"],
               ["Contact", "/contact"],
               ["Resources", "/resources"],
               ["Evaluation plan", "/results"],
@@ -1031,7 +1034,7 @@ function FAQ() {
 function Home({ motion }) {
   return (
     <>
-      <CinematicIntro motion={motion} onMenuChange={setIntroMenu} onComplete={enterHomepageHero} />
+      {location.hash !== "#team" && <CinematicIntro motion={motion} onMenuChange={setIntroMenu} onComplete={enterHomepageHero} />}
       <Header />
       <Hero />
       <Evidence />
@@ -1040,7 +1043,7 @@ function Home({ motion }) {
       <Incumbents />
       <RoleSection />
       <Evaluation />
-      <AuditCTA />
+      <Team /><AuditCTA />
       <FAQ />
     </>
   );
@@ -2276,12 +2279,19 @@ function Shell() {
   );
   const location = useLocation();
   useEffect(() => {
+    if (location.hash !== "#team") return;
+    const frame = requestAnimationFrame(() => document.getElementById("team")?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
+  }, [location.pathname, location.hash]);
+  useEffect(() => {
     document.title =
       (location.pathname === "/"
         ? "Supervised matter readiness"
         : location.pathname.includes("/demo")
           ? "Synthetic workbench"
-          : "A considered approach") + " | LegalMatterOps";
+          : location.pathname.replace(/\/$/, "") === "/team"
+            ? "Team"
+            : "A considered approach") + " | LegalMatterOps";
   }, [location.pathname]);
   return (
     <div
@@ -2294,6 +2304,7 @@ function Shell() {
       <main id="main">
         <Routes>
           <Route path="/" element={<Home motion={motion} />} />
+          <Route path="/team" element={<Team standalone />} />
           <Route path="/products" element={<Products />} />
           <Route path="/products/:slug" element={<ProductPage />} />
           <Route path="/platform" element={<Platform />} />
